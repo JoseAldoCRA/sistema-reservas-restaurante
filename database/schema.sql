@@ -9,7 +9,7 @@ BEGIN;
 -- 1. Tabla de usuarios
 
 CREATE TABLE usuarios (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
     correo VARCHAR(255) UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
@@ -28,14 +28,13 @@ CREATE TABLE usuarios (
 -- 2. Tabla de menus
 
 CREATE TABLE menus (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
     descripcion TEXT,
     precio DECIMAL(10,2) NOT NULL,
     categoria VARCHAR(50) NOT NULL,
     imagen_url TEXT,
     disponible BOOLEAN NOT NULL DEFAULT TRUE,
-    fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT validar_precio
         CHECK (precio > 0)
@@ -45,7 +44,7 @@ CREATE TABLE menus (
 -- 3. Tabla de mesas
 
 CREATE TABLE mesas (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     numero INTEGER UNIQUE NOT NULL,
     capacidad INTEGER NOT NULL,
     activa BOOLEAN NOT NULL DEFAULT TRUE,
@@ -62,9 +61,9 @@ CREATE TABLE mesas (
 -- 4. Tabla de reservas
 
 CREATE TABLE reservas (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    usuario_id UUID NOT NULL,
-    mesa_id UUID NOT NULL,
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    usuario_id INTEGER NOT NULL,
+    mesa_id INTEGER NOT NULL,
     fecha DATE NOT NULL,
     hora_inicio TIME NOT NULL,
     hora_fin TIME NOT NULL,
@@ -105,8 +104,8 @@ CREATE TABLE reservas (
 -- 5. Tabla de notificaciones
 
 CREATE TABLE notificaciones (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    reserva_id UUID NOT NULL,
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    reserva_id INTEGER NOT NULL,
     mensaje TEXT NOT NULL,
     estado VARCHAR(20) NOT NULL DEFAULT 'pendiente',
     fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT NOW(),
