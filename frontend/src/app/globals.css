@@ -1,42 +1,57 @@
 
 @import "tailwindcss";
 
+/* =====================================
+   IDENTIDAD VISUAL DEL RESTAURANTE
+===================================== */
+
 :root {
-  --background: #F9F7F3;
-  --foreground: #2C241C;
+    --background: #F9F7F3;
+    --foreground: #2C241C;
 
-  --primary: #5C442F;
-  --secondary: #634C37;
+    --primary: #5C442F;
+    --secondary: #634C37;
 
-  --surface: #FFFFFF;
-  --border: #E1DFDB;
-  --muted: #796D5E;
+    --surface: #FFFFFF;
+    --border: #E1DFDB;
+    --muted: #796D5E;
+
+    --error: #B4534B;
+    --success: #417A52;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
 
-  --color-primary: var(--primary);
-  --color-secondary: var(--secondary);
+    --color-primary: var(--primary);
+    --color-secondary: var(--secondary);
 
-  --color-surface: var(--surface);
-  --color-border: var(--border);
-  --color-muted: var(--muted);
+    --color-surface: var(--surface);
+    --color-border: var(--border);
+    --color-muted: var(--muted);
 
-  --font-sans: var(--font-lato);
-  --font-serif: var(--font-lora);
+    --color-error: var(--error);
+    --color-success: var(--success);
+
+    --font-sans: var(--font-lato);
+    --font-serif: var(--font-lora);
 }
 
+/* =====================================
+   ESTILOS GENERALES
+===================================== */
+
 html {
-  scroll-behavior: smooth;
+    scroll-behavior: smooth;
+    color-scheme: light;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-lato), Arial, sans-serif;
-  min-height: 100vh;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-lato), Arial, sans-serif;
+    min-height: 100vh;
 }
 
 h1,
@@ -45,11 +60,18 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-lora), Georgia, serif;
+    font-family: var(--font-lora), Georgia, serif;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
 }
 
 button:not(:disabled) {
-  cursor: pointer;
+    cursor: pointer;
 }
 
 button,
@@ -57,26 +79,264 @@ a,
 input,
 select,
 textarea {
-  transition: background-color 0.2s ease,
-    color 0.2s ease,
-    border-color 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
 }
 
 ::selection {
-  background-color: var(--primary);
-  color: var(--surface);
+    background-color: var(--primary);
+    color: var(--surface);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+/* =====================================
+   CALENDARIO DE RESERVACIONES
+===================================== */
 
-  button,
-  a,
-  input,
-  select,
-  textarea {
-    transition: none;
-  }
+.calendario-reservas {
+    --rdp-accent-color: var(--primary);
+    --rdp-accent-background-color: var(--background);
+    --rdp-today-color: var(--primary);
+
+    --rdp-day-width: 40px;
+    --rdp-day-height: 40px;
+    --rdp-day_button-width: 36px;
+    --rdp-day_button-height: 36px;
+    --rdp-day_button-border-radius: 10px;
+    --rdp-disabled-opacity: 0.35;
+
+    position: relative;
+    width: min(288px, calc(100vw - 60px));
+
+    font-family: var(--font-lato), Arial, sans-serif;
+    font-size: 14px;
+    color: var(--foreground);
+}
+
+.calendario-reservas .rdp-months,
+.calendario-reservas .rdp-month {
+    width: 100%;
+}
+
+/* Encabezado del mes */
+
+.calendario-reservas .rdp-month_caption {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding-right: 78px;
+    margin-bottom: 12px;
+
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+/* Navegación entre meses */
+
+.calendario-reservas .rdp-nav {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.calendario-reservas .rdp-button_previous,
+.calendario-reservas .rdp-button_next {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    color: var(--primary);
+    background: var(--surface);
+}
+
+.calendario-reservas .rdp-chevron {
+    width: 16px;
+    height: 16px;
+    fill: var(--primary);
+}
+
+.calendario-reservas .rdp-nav button:not(:disabled):hover {
+    background-color: var(--background);
+    border-color: var(--primary);
+}
+
+/* Distribución de la tabla */
+
+.calendario-reservas .rdp-month_grid {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 2px;
+}
+
+/* Nombres de los días */
+
+.calendario-reservas .rdp-weekday {
+    height: 32px;
+    padding: 0;
+
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+/* Celdas del calendario */
+
+.calendario-reservas .rdp-day {
+    width: auto;
+    height: 40px;
+    padding: 0;
+    text-align: center;
+}
+
+/* Botones de los días */
+
+.calendario-reservas .rdp-day_button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    max-width: 36px;
+    height: 36px;
+
+    margin: auto;
+
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    background-color: transparent;
+    color: var(--foreground);
+    font: inherit;
+}
+
+/* Día actual */
+
+.calendario-reservas .rdp-today .rdp-day_button {
+    color: var(--primary);
+    border-color: var(--primary);
+    font-weight: 700;
+}
+
+/* Efecto al pasar el cursor */
+
+.calendario-reservas
+.rdp-day_button:not(:disabled):hover {
+    background-color: var(--background);
+    color: var(--primary);
+}
+
+/* Día seleccionado */
+
+.calendario-reservas .rdp-selected .rdp-day_button {
+    background-color: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    font-weight: 700;
+}
+
+.calendario-reservas
+.rdp-selected .rdp-day_button:hover {
+    background-color: var(--secondary);
+    color: white;
+}
+
+/* Fechas deshabilitadas */
+
+.calendario-reservas .rdp-disabled {
+    opacity: 0.35;
+}
+
+.calendario-reservas .rdp-day_button:disabled,
+.calendario-reservas .rdp-nav button:disabled,
+.calendario-reservas .rdp-nav button[aria-disabled="true"] {
+    cursor: not-allowed;
+}
+
+/* Ocultar días que no corresponden al mes */
+
+.calendario-reservas .rdp-hidden {
+    visibility: hidden;
+}
+
+/* Accesibilidad del calendario */
+
+.calendario-reservas button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* =====================================
+   SELECTOR DE HORARIOS
+===================================== */
+
+.selector-horarios {
+    --anchor-max-height: 240px;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    scrollbar-width: thin;
+    scrollbar-color: #C4B5A5 transparent;
+}
+
+.selector-horarios::-webkit-scrollbar {
+    width: 6px;
+}
+
+.selector-horarios::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+.selector-horarios::-webkit-scrollbar-thumb {
+    background-color: #C4B5A5;
+    border-radius: 10px;
+}
+
+/* =====================================
+   SELECTOR DE PERSONAS
+===================================== */
+
+.cantidad-personas::-webkit-inner-spin-button,
+.cantidad-personas::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.cantidad-personas {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+/* =====================================
+   ACCESIBILIDAD Y MOVIMIENTO
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    button,
+    a,
+    input,
+    select,
+    textarea {
+        transition: none;
+        animation: none;
+    }
 }
