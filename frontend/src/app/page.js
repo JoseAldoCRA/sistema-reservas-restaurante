@@ -1,6 +1,7 @@
 
 import BarraNavegacion from "../components/BarraNavegacion";
 import ImagenPrincipal from "../components/ImagenPrincipal";
+import FormularioDisponibilidad from "../components/FormularioDisponibilidad";
 
 export default function PaginaPrincipal() {
   return (
@@ -25,6 +26,8 @@ export default function PaginaPrincipal() {
             Consulta nuestras mesas disponibles y elige
             el mejor momento para visitarnos.
           </p>
+
+          <FormularioDisponibilidad />
         </section>
 
         {/* Sección del menú */}
