@@ -1,14 +1,16 @@
 
 import BarraNavegacion from "../components/BarraNavegacion";
+import ImagenPrincipal from "../components/ImagenPrincipal";
 
 export default function PaginaPrincipal() {
   return (
     <>
       <BarraNavegacion />
 
-      <main className="mx-auto max-w-7xl px-5 py-8 lg:px-8">
+      <main className="mx-auto max-w-7xl px-5 py-5 lg:px-8">
 
         {/* Imagen principal del restaurante */}
+        <ImagenPrincipal />
 
         {/* Sección de reservaciones */}
         <section
