@@ -7,6 +7,8 @@ import SelectorFecha from "./formularios/SelectorFecha";
 import SelectorHorario from "./formularios/SelectorHorario";
 import SelectorPersonas from "./formularios/SelectorPersonas";
 
+import { consultarDisponibilidad } from "../servicios/servicioDisponibilidad";
+
 import {
     formatearFecha,
     validarDisponibilidad,
@@ -55,8 +57,8 @@ export default function FormularioDisponibilidad() {
         limpiarErrores("personas");
     }
 
-    // Validar y preparar la consulta
-    function consultarDisponibilidad(evento) {
+    // Validar y consultar disponibilidad
+    async function manejarConsulta(evento) {
         evento.preventDefault();
         setMensaje("");
 
@@ -78,18 +80,29 @@ export default function FormularioDisponibilidad() {
             numero_personas: Number(personas),
         };
 
-        // Conexión con la API pendiente
-        console.log("Consulta de disponibilidad:", datos);
+        // Consultar la disponibilidad desde el backend
+        try {
+            const mesas = await consultarDisponibilidad(datos);
 
-        setMensaje(
-            "La conexión con el servicio de disponibilidad está pendiente."
-        );
+            if (mesas.length === 0) {
+                setMensaje(
+                    "No hay mesas disponibles para el horario seleccionado."
+                );
+            } else {
+                setMensaje(
+                    `Se encontraron ${mesas.length} mesas disponibles.`
+                );
+            }
+
+        } catch (error) {
+            setMensaje(error.message);
+        }
     }
 
     return (
         <form
             noValidate
-            onSubmit={consultarDisponibilidad}
+            onSubmit={manejarConsulta}
             className="mt-8 text-left"
         >
             {/* Campos del formulario */}
@@ -145,7 +158,7 @@ export default function FormularioDisponibilidad() {
 
                     <div>
                         <p className="font-bold text-primary">
-                            Datos correctos
+                            Resultado de la consulta
                         </p>
 
                         <p className="mt-1 text-sm text-muted">
