@@ -1,32 +1,39 @@
-
 import TarjetaPlatillo from "./TarjetaPlatillo";
 
-// Datos provisionales para el prototipo visual
-const platillos = [
-    {
-        id: 1,
-        nombre: "Salmón a la parrilla",
-        precio: 245,
-        imagen_url: "/imagenes/platillos/SalmonParrilla.jpg",
-    },
-    {
-        id: 2,
-        nombre: "Pasta Alfredo",
-        precio: 180,
-        imagen_url: "/imagenes/platillos/PastaAlfredo.jpg",
-    },
-    {
-        id: 3,
-        nombre: "Pastel de chocolate",
-        precio: 95,
-        imagen_url: "/imagenes/platillos/PastelChocolate.jpg",
-    },
-];
+import {
+    obtenerMenusDisponibles,
+} from "../../servicios/servicioMenu";
 
-export default function MenuDestacado() {
+export default async function MenuDestacado() {
+    let platillos;
+
+    // Consultar los platillos desde el backend
+    try {
+        platillos = await obtenerMenusDisponibles();
+    } catch (error) {
+        console.error("Error al obtener el menu:", error.message);
+
+        return (
+            <p className="mt-8 text-muted">
+                No fue posible consultar el menú.
+                Inténtalo nuevamente más tarde.
+            </p>
+        );
+    }
+
+    // Comprobar si existen platillos disponibles
+    if (platillos.length === 0) {
+        return (
+            <p className="mt-8 text-muted">
+                No hay platillos disponibles por el momento.
+            </p>
+        );
+    }
+
+    // Mostrar los primeros tres platillos disponibles
     return (
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {platillos.map((platillo) => (
+            {platillos.slice(0, 3).map((platillo) => (
                 <TarjetaPlatillo
                     key={platillo.id}
                     nombre={platillo.nombre}
