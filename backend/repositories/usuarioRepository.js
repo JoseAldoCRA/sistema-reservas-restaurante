@@ -38,7 +38,24 @@ async function obtenerUsuarioPorCorreo(correo) {
     return data;
 }
 
+// Buscar un usuario por su identificador
+async function obtenerUsuarioPorId(id) {
+
+    const { data, error } = await supabase
+        .from("usuarios")
+        .select("id, nombre, correo, rol, activo, fecha_registro")
+        .eq("id", id)
+        .maybeSingle();
+
+    if (error) {
+        throw error;
+    }
+
+    return data;
+}
+
 module.exports = {
     registrarUsuario,
     obtenerUsuarioPorCorreo,
+    obtenerUsuarioPorId,
 };
