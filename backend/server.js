@@ -3,12 +3,16 @@ const cors = require('cors');
 require('dotenv').config();
 
 const supabase = require('./config/supabase');
+const menuRoutes = require('./routes/menuRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
 // Middlewares
-app.use(cors());
+app.use(cors({
+    origin: process.env.FRONTEND_URL || 'http://localhost:3000'
+}));
+
 app.use(express.json());
 
 // Ruta de prueba
@@ -20,30 +24,42 @@ app.get('/', (req, res) => {
 });
 
 // Prueba de conexion con Supabase
-app.get('/api/prueba-conexion', async (req, res) => {
-    try {
-        const { data, error } = await supabase
-            .from('mesas')
-            .select('id, numero, capacidad');
+if (process.env.NODE_ENV !== 'production') {
+    app.get('/api/prueba-conexion', async (req, res) => {
+        try {
+            const { data, error } = await supabase
+                .from('mesas')
+                .select('id, numero, capacidad');
 
-        if (error) {
-            throw error;
+            if (error) {
+                throw error;
+            }
+
+            res.json({
+                mensaje: 'Conexion exitosa con Supabase',
+                estado: 'Conectado',
+                datos: data
+            });
+
+        } catch (error) {
+            console.error('Error de conexion:', error.message);
+
+            res.status(500).json({
+                mensaje: 'Error al conectar con Supabase',
+                estado: 'Error'
+            });
         }
+    });
+}
 
-        res.json({
-            mensaje: 'Conexion exitosa con Supabase',
-            estado: 'Conectado',
-            datos: data
-        });
+// Rutas del sistema
+app.use('/api/menus', menuRoutes);
 
-    } catch (error) {
-        console.error('Error de conexion:', error.message);
-
-        res.status(500).json({
-            mensaje: 'Error al conectar con Supabase',
-            estado: 'Error'
-        });
-    }
+// Manejo de rutas inexistentes
+app.use((req, res) => {
+    res.status(404).json({
+        mensaje: 'Ruta no encontrada'
+    });
 });
 
 // Iniciar servidor
