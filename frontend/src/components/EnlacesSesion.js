@@ -1,83 +1,40 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useState } from "react";
 import Link from "next/link";
 
 import {
-    LogOut,
+    Menu,
+    MenuButton,
+    MenuItems,
+    MenuItem,
+} from "@headlessui/react";
+
+import {
     UserRound,
+    ShieldCheck,
     LayoutDashboard,
+    ChevronDown,
+    LogOut,
 } from "lucide-react";
+
+import { useSesion } from "./ProveedorSesion";
 
 export default function EnlacesSesion() {
 
-    const ruta = usePathname();
+    const { rol, errorSesion } = useSesion();
 
-    const [usuario, setUsuario] = useState(null);
-    const [cargando, setCargando] = useState(true);
     const [cerrando, setCerrando] = useState(false);
     const [mensaje, setMensaje] = useState("");
 
-    // Consultar la sesion del usuario
-    useEffect(() => {
+    const administrador = rol === "administrador";
 
-        const controlador = new AbortController();
+    const estiloOpcion =
+        "flex w-full items-center gap-3 rounded-lg " +
+        "px-3 py-3 text-sm text-[#5C442F] " +
+        "data-focus:bg-[#F9F7F3] outline-none";
 
-        async function consultarSesion() {
-
-            try {
-
-                const respuesta = await fetch(
-                    "/api/auth/perfil",
-                    {
-                        cache: "no-store",
-                        signal: controlador.signal,
-                    }
-                );
-
-                if (controlador.signal.aborted) return;
-
-                if ([401, 403].includes(respuesta.status)) {
-                    setUsuario(null);
-                    setMensaje("");
-                    return;
-                }
-
-                if (!respuesta.ok) {
-                    throw new Error();
-                }
-
-                const resultado = await respuesta.json();
-
-                if (controlador.signal.aborted) return;
-
-                setUsuario(resultado.datos);
-                setMensaje("");
-
-            } catch {
-
-                if (!controlador.signal.aborted) {
-                    setUsuario(null);
-                    setMensaje("Sesión no disponible");
-                }
-
-            } finally {
-
-                if (!controlador.signal.aborted) {
-                    setCargando(false);
-                }
-
-            }
-        }
-
-        consultarSesion();
-
-        return () => controlador.abort();
-
-    }, [ruta]);
-
-    // Cerrar la sesion del usuario
+    // Cerrar sesion mediante el backend
     async function cerrarSesion() {
 
         if (cerrando) return;
@@ -104,7 +61,7 @@ export default function EnlacesSesion() {
                 );
             }
 
-            window.location.assign("/");
+            window.location.replace("/");
 
         } catch (error) {
 
@@ -120,110 +77,152 @@ export default function EnlacesSesion() {
         }
     }
 
-    // Estado de carga
-    if (cargando) {
+    // Navegacion del visitante
+    if (!rol) {
         return (
-            <span className="text-sm text-[#796D5E]">
-                Cargando...
-            </span>
-        );
-    }
-
-    // Error al consultar la sesion
-    if (!usuario && mensaje) {
-        return (
-            <span
-                role="status"
-                className="text-sm text-red-700"
-            >
-                {mensaje}
-            </span>
-        );
-    }
-
-    // Navegacion para visitantes
-    if (!usuario) {
-        return (
-            <div className="flex flex-wrap items-center gap-3">
-
-                <Link
-                    href="/registro"
-                    className="text-sm font-medium
-                               text-[#5C442F] hover:underline"
-                >
-                    Registrarse
-                </Link>
+            <div className="flex flex-col gap-2">
 
                 <Link
                     href="/iniciar-sesion"
                     className="rounded-lg bg-[#5C442F]
-                               px-4 py-2 text-sm font-medium
-                               text-white hover:bg-[#634C37]"
+                               px-5 py-2.5 text-sm font-medium
+                               text-white transition-colors
+                               hover:bg-[#634C37]"
                 >
                     Iniciar sesión
                 </Link>
+
+                {errorSesion && (
+                    <span
+                        role="status"
+                        className="text-xs text-red-700"
+                    >
+                        No se pudo verificar la sesión.
+                    </span>
+                )}
 
             </div>
         );
     }
 
-    // Identificar el rol del usuario
-    const administrador =
-        usuario.rol === "administrador";
-
-    // Navegacion para usuarios autenticados
+    // Navegacion de clientes y administradores
     return (
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="relative">
 
-            <Link
-                href={administrador
-                    ? "/administracion"
-                    : "/cliente"}
-                className="flex items-center gap-2
-                           text-sm font-medium text-[#5C442F]
-                           hover:underline"
-            >
-                <LayoutDashboard size={18} />
+            <Menu>
 
-                {administrador
-                    ? "Administración"
-                    : "Mi cuenta"}
-            </Link>
-
-            <Link
-                href="/mi-perfil"
-                className="flex items-center gap-2
-                           text-sm text-[#5C442F]
-                           hover:underline"
-            >
-                <UserRound size={18} />
-                Mi perfil
-            </Link>
-
-            <button
-                type="button"
-                disabled={cerrando}
-                onClick={cerrarSesion}
-                className="flex items-center gap-2
-                           rounded-lg border border-[#5C442F]
-                           px-3 py-2 text-sm text-[#5C442F]
-                           hover:bg-[#F9F7F3]
-                           disabled:opacity-50"
-            >
-                <LogOut size={17} />
-
-                {cerrando
-                    ? "Cerrando..."
-                    : "Cerrar sesión"}
-            </button>
-
-            {mensaje && (
-                <span
-                    role="alert"
-                    className="text-xs text-red-700"
+                <MenuButton
+                    className="flex items-center gap-2 rounded-lg
+                               border border-[#E1DFDB]
+                               bg-white px-4 py-2.5 text-sm
+                               font-medium text-[#5C442F]
+                               transition-colors
+                               hover:bg-[#F9F7F3]"
                 >
-                    {mensaje}
-                </span>
+                    {administrador
+                        ? <ShieldCheck size={19} />
+                        : <UserRound size={19} />}
+
+                    {cerrando
+                        ? "Cerrando sesión..."
+                        : administrador
+                            ? "Administración"
+                            : "Mi cuenta"}
+
+                    <ChevronDown size={16} />
+
+                </MenuButton>
+
+                <MenuItems
+                    anchor="bottom end"
+                    className="z-50 w-60 rounded-xl border
+                               border-[#E1DFDB] bg-white
+                               p-2 shadow-lg outline-none
+                               [--anchor-gap:10px]"
+                >
+
+                    <div className="border-b border-[#E1DFDB]
+                                    px-3 py-3">
+
+                        <p className="text-sm font-semibold
+                                      text-[#5C442F]">
+                            {administrador
+                                ? "Cuenta administrativa"
+                                : "Cuenta del cliente"}
+                        </p>
+
+                        <p className="mt-1 text-xs
+                                      text-[#796D5E]">
+                            Gestiona tu cuenta
+                        </p>
+
+                    </div>
+
+                    <div className="py-2">
+
+                        <MenuItem>
+                            <Link
+                                href={administrador
+                                    ? "/administracion"
+                                    : "/cliente"}
+                                className={estiloOpcion}
+                            >
+                                <LayoutDashboard size={18} />
+
+                                {administrador
+                                    ? "Panel administrativo"
+                                    : "Panel del cliente"}
+
+                            </Link>
+                        </MenuItem>
+
+                        <MenuItem>
+                            <Link
+                                href="/mi-perfil"
+                                className={estiloOpcion}
+                            >
+                                <UserRound size={18} />
+                                Mi perfil
+                            </Link>
+                        </MenuItem>
+
+                    </div>
+
+                    <div className="border-t border-[#E1DFDB]
+                                    pt-2">
+
+                        <MenuItem disabled={cerrando}>
+                            <button
+                                type="button"
+                                disabled={cerrando}
+                                onClick={cerrarSesion}
+                                className={`${estiloOpcion}
+                                            text-red-700
+                                            disabled:opacity-50`}
+                            >
+                                <LogOut size={18} />
+
+                                {cerrando
+                                    ? "Cerrando..."
+                                    : "Cerrar sesión"}
+
+                            </button>
+                        </MenuItem>
+
+                    </div>
+
+                </MenuItems>
+
+            </Menu>
+
+            {(mensaje || errorSesion) && (
+                <p
+                    role="alert"
+                    className="mt-2 text-xs text-red-700"
+                >
+                    {mensaje ||
+                        "No se pudo actualizar la sesión."}
+                </p>
             )}
 
         </div>
