@@ -35,7 +35,7 @@ export default function BarraNavegacion() {
           </Link>
 
           <Link
-            href="/#menu"
+            href="/menu"
             className="text-sm font-medium text-primary hover:text-muted"
           >
             Menú
