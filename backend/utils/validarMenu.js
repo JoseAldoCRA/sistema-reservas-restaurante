@@ -19,6 +19,45 @@ function validarIdMenu(id) {
     return Number(id);
 }
 
+// Validar rutas locales y fotografias de Supabase
+function imagenMenuValida(valor) {
+
+    if (typeof valor !== "string") {
+        return false;
+    }
+
+    const rutaLocal =
+        /^\/imagenes\/platillos\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i;
+
+    if (rutaLocal.test(valor)) {
+        return true;
+    }
+
+    try {
+
+        const url = new URL(valor);
+
+        const origenSupabase =
+            new URL(process.env.SUPABASE_URL).origin;
+
+        const rutaStorage =
+            /^\/storage\/v1\/object\/public\/platillos\/[a-f0-9-]{36}\.webp$/;
+
+        return (
+            url.protocol === "https:" &&
+            url.origin === origenSupabase &&
+            rutaStorage.test(url.pathname) &&
+            !url.username &&
+            !url.password &&
+            !url.search &&
+            !url.hash
+        );
+
+    } catch {
+        return false;
+    }
+}
+
 // Validar los datos de un platillo
 function validarMenu(datos) {
 
@@ -94,11 +133,7 @@ function validarMenu(datos) {
         imagen_url !== undefined &&
         imagen_url !== null &&
         imagen_url !== "" &&
-        (
-            typeof imagen_url !== "string" ||
-            !/^\/imagenes\/platillos\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i
-                .test(imagen_url)
-        )
+        !imagenMenuValida(imagen_url)
     ) {
         throw errorValidacion(
             "La ruta de la imagen no es valida"
