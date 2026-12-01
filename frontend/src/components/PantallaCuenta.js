@@ -143,6 +143,7 @@ export default async function PantallaCuenta({
             icono: Bell,
             titulo: "Notificaciones",
             descripcion: "Consulta las confirmaciones de tus reservas.",
+            href: "/notificaciones",
         },
         {
             icono: UserRound,

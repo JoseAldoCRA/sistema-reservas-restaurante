@@ -17,6 +17,7 @@ import {
     ChevronDown,
     LogOut,
     ClipboardList,
+    Bell,
 } from "lucide-react";
 
 import { useSesion } from "./ProveedorSesion";
@@ -186,6 +187,20 @@ export default function EnlacesSesion() {
                                 >
                                     <ClipboardList size={18} />
                                     Mis reservas
+                                </Link>
+                            </MenuItem>
+
+                        )}
+
+                        {!administrador && (
+
+                            <MenuItem>
+                                <Link
+                                    href="/notificaciones"
+                                    className={estiloOpcion}
+                                >
+                                    <Bell size={18} />
+                                    Notificaciones
                                 </Link>
                             </MenuItem>
 
