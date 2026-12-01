@@ -71,6 +71,31 @@ async function obtenerDisponibilidad(fecha, hora_inicio, numero_personas) {
         (mesa) => mesa.capacidad >= numero_personas
     );
 
+    // Registrar las estadisticas de demanda
+    try {
+        if (mesasDisponibles.length > 0) {
+
+            const pipeline = redis.pipeline();
+
+            for (const mesa of mesasDisponibles) {
+                pipeline.zincrby(
+                    'estadisticas:mesas',
+                    1,
+                    String(mesa.id)
+                );
+            }
+
+            await pipeline.exec();
+
+            console.log('[REDIS] Estadisticas de demanda actualizadas');
+        }
+
+    } catch {
+        console.warn('No fue posible registrar las estadisticas');
+    }
+
+    return mesasDisponibles;
+
     return mesasDisponibles;
 }
 
