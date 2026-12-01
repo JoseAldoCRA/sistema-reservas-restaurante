@@ -4,6 +4,7 @@ require('dotenv').config();
 
 const supabase = require('./config/supabase');
 const menuRoutes = require('./routes/menuRoutes');
+const disponibilidadRoutes = require('./routes/disponibilidadRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -54,6 +55,7 @@ if (process.env.NODE_ENV !== 'production') {
 
 // Rutas del sistema
 app.use('/api/menus', menuRoutes);
+app.use('/api/disponibilidad', disponibilidadRoutes);
 
 // Manejo de rutas inexistentes
 app.use((req, res) => {
