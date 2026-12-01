@@ -70,3 +70,52 @@ export async function obtenerSesion() {
 
     return resultado.contenido.datos;
 }
+
+// Realizar solicitudes autenticadas al backend
+export async function solicitarAPIProtegida(
+    ruta,
+    { metodo = "GET", datos } = {}
+) {
+    const almacen = await cookies();
+
+    const token = almacen.get(COOKIE_SESION)?.value;
+
+    if (!token) {
+        return {
+            estado: 401,
+            correcto: false,
+            contenido: {
+                mensaje: "Debes iniciar sesion",
+            },
+        };
+    }
+
+    const encabezados = {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+    };
+
+    if (datos !== undefined) {
+        encabezados["Content-Type"] = "application/json";
+    }
+
+    const respuesta = await fetch(
+        `${process.env.API_URL}${ruta}`,
+        {
+            method: metodo,
+            headers: encabezados,
+            body: datos !== undefined
+                ? JSON.stringify(datos)
+                : undefined,
+            cache: "no-store",
+            redirect: "error",
+            signal: AbortSignal.timeout(20000),
+        }
+    );
+
+    return {
+        estado: respuesta.status,
+        correcto: respuesta.ok,
+        contenido: await respuesta.json(),
+    };
+}

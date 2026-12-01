@@ -137,6 +137,7 @@ export default async function PantallaCuenta({
             icono: ClipboardList,
             titulo: "Mis reservas",
             descripcion: "Consulta y administra tus reservaciones.",
+            href: "/mis-reservas",
         },
         {
             icono: Bell,

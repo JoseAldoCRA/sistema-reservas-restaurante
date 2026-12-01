@@ -1,71 +1,139 @@
-import { Armchair, Users, CheckCircle } from "lucide-react";
+"use client";
 
-export default function ListaMesasDisponibles({ mesas }) {
+import Link from "next/link";
+
+import {
+    Armchair,
+    Users,
+    CircleCheck,
+    ArrowRight,
+} from "lucide-react";
+
+import { useSesion } from "./ProveedorSesion";
+
+import {
+    rutaConReserva,
+} from "../servicios/reservaPendiente";
+
+export default function ListaMesasDisponibles({
+    mesas = [],
+    consulta = null,
+}) {
+
+    const { rol } = useSesion();
 
     if (mesas.length === 0) {
         return null;
     }
 
     return (
-        <section className="mt-8">
+        <section className="mt-10">
 
-            <div className="mb-6">
-                <h2 className="font-serif text-2xl font-semibold text-primary">
+            <div className="mb-6 text-center">
+
+                <h2 className="font-serif text-2xl
+                               font-semibold text-[#5C442F]">
                     Mesas disponibles
                 </h2>
 
-                <p className="mt-2 text-sm text-muted">
+                <p className="mt-2 text-[#796D5E]">
                     Encuentra la mesa ideal para tu próxima visita.
                 </p>
 
-                <p className="mt-3 text-sm font-medium text-primary">
-                    {mesas.length} {mesas.length === 1
-                        ? "mesa disponible"
-                        : "mesas disponibles"}
+                <p className="mt-2 text-sm text-[#796D5E]">
+                    {mesas.length} mesas disponibles
                 </p>
+
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-5 sm:grid-cols-2
+                            lg:grid-cols-4">
 
-                {mesas.map((mesa) => (
-                    <article
-                        key={mesa.id}
-                        className="flex flex-col items-center rounded-xl
-                            border border-border bg-surface p-6
-                            text-center transition-shadow duration-200
-                            hover:shadow-md"
-                    >
-                        <div className="mb-4 flex h-20 w-20
-                            items-center justify-center rounded-full
-                            bg-background text-primary"
+                {mesas.map((mesa) => {
+
+                    const reserva = consulta
+                        ? {
+                            mesa_id: mesa.id,
+                            fecha: consulta.fecha,
+                            hora_inicio: consulta.hora_inicio,
+                            numero_personas: consulta.numero_personas,
+                        }
+                        : null;
+
+                    return (
+                        <article
+                            key={mesa.id}
+                            className="rounded-xl border
+                                       border-[#E1DFDB]
+                                       bg-white p-5 shadow-sm"
                         >
-                            <Armchair
-                                size={40}
-                                strokeWidth={1.5}
-                                aria-hidden="true"
-                            />
-                        </div>
 
-                        <h3 className="font-serif text-xl font-semibold text-primary">
-                            Mesa {mesa.numero}
-                        </h3>
+                            <div className="mb-4 flex items-center
+                                            justify-between">
 
-                        <div className="mt-3 flex items-center gap-2 text-muted">
-                            <Users size={18} strokeWidth={1.7} />
+                                <div className="rounded-xl
+                                                bg-[#F9F7F3] p-3
+                                                text-[#5C442F]">
 
-                            <span className="text-sm">
-                                Hasta {mesa.capacidad} personas
-                            </span>
-                        </div>
+                                    <Armchair size={28} />
 
-                        <div className="mt-4 flex items-center gap-2
-                            text-sm font-medium text-green-700"
-                        >
-                            <CheckCircle size={16} />
-                            Disponible
-                        </div>
-                    </article>
-                ))}
+                                </div>
+
+                                <span className="flex items-center
+                                                 gap-1 text-xs
+                                                 text-green-700">
+
+                                    <CircleCheck size={15} />
+                                    Disponible
+
+                                </span>
+
+                            </div>
+
+                            <h3 className="font-serif text-xl
+                                           font-semibold text-[#5C442F]">
+
+                                Mesa {mesa.numero}
+
+                            </h3>
+
+                            <p className="mt-3 flex items-center
+                                          gap-2 text-sm text-[#796D5E]">
+
+                                <Users size={18} />
+
+                                Capacidad: {mesa.capacidad} personas
+
+                            </p>
+
+                            {rol !== "administrador" && reserva && (
+
+                                <Link
+                                    prefetch={false}
+                                    href={rutaConReserva(
+                                        "/confirmar-reserva",
+                                        reserva
+                                    )}
+                                    className="mt-5 flex w-full
+                                               items-center justify-center
+                                               gap-2 rounded-lg
+                                               bg-[#5C442F] px-4 py-3
+                                               text-sm font-medium
+                                               text-white
+                                               hover:bg-[#634C37]"
+                                >
+
+                                    Reservar mesa
+
+                                    <ArrowRight size={17} />
+
+                                </Link>
+
+                            )}
+
+                        </article>
+                    );
+                })}
 
             </div>
 

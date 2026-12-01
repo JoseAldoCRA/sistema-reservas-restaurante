@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { rutaConReserva } from "@/servicios/reservaPendiente";
 
 import {
     UserRound,
@@ -15,6 +16,7 @@ import {
 
 export default function FormularioAutenticacion({
     registro = false,
+    reserva = null,
 }) {
     const [nombre, setNombre] = useState("");
     const [correo, setCorreo] = useState("");
@@ -86,20 +88,37 @@ export default function FormularioAutenticacion({
             }
 
             // Redireccion despues del registro
+            // Redireccion despues del registro
             if (registro) {
+
                 window.location.assign(
-                    "/iniciar-sesion?registro=correcto"
+                    rutaConReserva(
+                        "/iniciar-sesion",
+                        reserva,
+                        true
+                    )
                 );
+
                 return;
             }
 
             // Redireccion segun el rol del usuario
             if (resultado.datos.rol === "administrador") {
+
                 window.location.assign("/administracion");
+
             } else if (resultado.datos.rol === "cliente") {
-                window.location.assign("/cliente");
+
+                const destino = reserva
+                    ? rutaConReserva("/confirmar-reserva", reserva)
+                    : "/cliente";
+
+                window.location.assign(destino);
+
             } else {
-                setMensaje("El rol del usuario no es válido.");
+
+                setMensaje("El rol del usuario no es válido");
+
             }
 
         } catch {
@@ -361,9 +380,10 @@ export default function FormularioAutenticacion({
                     : "¿Todavía no tienes una cuenta? "}
 
                 <Link
-                    href={registro
-                        ? "/iniciar-sesion"
-                        : "/registro"}
+                    href={rutaConReserva(
+                        registro ? "/iniciar-sesion" : "/registro",
+                        reserva
+                    )}
                     className="font-semibold text-[#5C442F]
                                hover:underline"
                 >

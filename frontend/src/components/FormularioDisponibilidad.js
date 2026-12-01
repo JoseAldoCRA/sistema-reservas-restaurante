@@ -42,6 +42,8 @@ export default function FormularioDisponibilidad({
     const [mensaje, setMensaje] = useState(mensajeInicial);
     const [mesas, setMesas] = useState(mesasIniciales);
     const [consultando, setConsultando] = useState(false);
+    const [consultaResultados, setConsultaResultados] =
+        useState(consultaInicial);
 
     // Control de consultas automaticas
     const temporizador = useRef(null);
@@ -141,6 +143,7 @@ export default function FormularioDisponibilidad({
             }
 
             setMesas(mesasDisponibles);
+            setConsultaResultados(datos);
 
             if (mesasDisponibles.length === 0) {
                 setMensaje(
@@ -313,7 +316,10 @@ export default function FormularioDisponibilidad({
             </form>
 
             {/* Mostrar las mesas disponibles */}
-            <ListaMesasDisponibles mesas={mesas} />
+            <ListaMesasDisponibles
+                mesas={mesas}
+                consulta={consultaResultados}
+            />
 
         </div>
     );

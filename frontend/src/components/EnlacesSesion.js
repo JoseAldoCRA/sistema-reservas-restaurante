@@ -16,6 +16,7 @@ import {
     LayoutDashboard,
     ChevronDown,
     LogOut,
+    ClipboardList,
 } from "lucide-react";
 
 import { useSesion } from "./ProveedorSesion";
@@ -175,6 +176,20 @@ export default function EnlacesSesion() {
 
                             </Link>
                         </MenuItem>
+
+                        {!administrador && (
+
+                            <MenuItem>
+                                <Link
+                                    href="/mis-reservas"
+                                    className={estiloOpcion}
+                                >
+                                    <ClipboardList size={18} />
+                                    Mis reservas
+                                </Link>
+                            </MenuItem>
+
+                        )}
 
                         <MenuItem>
                             <Link
