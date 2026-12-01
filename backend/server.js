@@ -7,6 +7,7 @@ const menuRoutes = require('./routes/menuRoutes');
 const disponibilidadRoutes = require('./routes/disponibilidadRoutes');
 const authRoutes = require("./routes/authRoutes");
 const reservaRoutes = require("./routes/reservaRoutes");
+const notificacionRoutes = require("./routes/notificacionRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -60,6 +61,7 @@ app.use('/api/menus', menuRoutes);
 app.use('/api/disponibilidad', disponibilidadRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/reservas", reservaRoutes);
+app.use("/api/notificaciones", notificacionRoutes);
 
 // Manejo de rutas inexistentes
 app.use((req, res) => {
