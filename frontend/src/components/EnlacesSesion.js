@@ -18,6 +18,7 @@ import {
     LogOut,
     ClipboardList,
     Bell,
+    Utensils,
 } from "lucide-react";
 
 import { useSesion } from "./ProveedorSesion";
@@ -177,6 +178,20 @@ export default function EnlacesSesion() {
 
                             </Link>
                         </MenuItem>
+
+                        {administrador && (
+
+                            <MenuItem>
+                                <Link
+                                    href="/administracion/menus"
+                                    className={estiloOpcion}
+                                >
+                                    <Utensils size={18} />
+                                    Gestión de menús
+                                </Link>
+                            </MenuItem>
+
+                        )}
 
                         {!administrador && (
 

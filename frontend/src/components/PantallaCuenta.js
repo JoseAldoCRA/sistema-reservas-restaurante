@@ -158,6 +158,7 @@ export default async function PantallaCuenta({
             icono: Utensils,
             titulo: "Gestión de menús",
             descripcion: "Administra los platillos del restaurante.",
+            href: "/administracion/menus",
         },
         {
             icono: Armchair,
