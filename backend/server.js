@@ -6,6 +6,7 @@ const supabase = require('./config/supabase');
 const menuRoutes = require('./routes/menuRoutes');
 const disponibilidadRoutes = require('./routes/disponibilidadRoutes');
 const authRoutes = require("./routes/authRoutes");
+const reservaRoutes = require("./routes/reservaRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -58,6 +59,7 @@ if (process.env.NODE_ENV !== 'production') {
 app.use('/api/menus', menuRoutes);
 app.use('/api/disponibilidad', disponibilidadRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/reservas", reservaRoutes);
 
 // Manejo de rutas inexistentes
 app.use((req, res) => {
