@@ -27,7 +27,7 @@ export default function PaginaPrincipal() {
                         Consulta nuestras mesas disponibles y elige el mejor momento para visitarnos.
                     </p>
 
-                    <FormularioDisponibilidad />
+                    <FormularioDisponibilidad redirigirAlConsultar={true} />
                 </section>
 
                 {/* Menú destacado */}

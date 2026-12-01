@@ -42,7 +42,7 @@ export default function BarraNavegacion() {
           </Link>
 
           <Link
-            href="/#reservar"
+            href="/disponibilidad"
             className="text-sm font-medium text-primary hover:text-muted"
           >
             Reservar
