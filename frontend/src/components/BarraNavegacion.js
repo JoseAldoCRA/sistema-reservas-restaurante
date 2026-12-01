@@ -1,6 +1,7 @@
 
 import Link from "next/link";
 import { Utensils } from "lucide-react";
+import EnlacesSesion from "@/components/EnlacesSesion";
 
 export default function BarraNavegacion() {
   return (
@@ -48,12 +49,7 @@ export default function BarraNavegacion() {
             Reservar
           </Link>
 
-          <Link
-            href="/iniciar-sesion"
-            className="rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-secondary"
-          >
-            Iniciar sesión
-          </Link>
+          <EnlacesSesion />
         </div>
       </nav>
     </header>
