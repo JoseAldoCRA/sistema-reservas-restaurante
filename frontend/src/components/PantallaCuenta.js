@@ -164,6 +164,7 @@ export default async function PantallaCuenta({
             icono: Armchair,
             titulo: "Gestión de mesas",
             descripcion: "Administra las mesas y su disponibilidad.",
+            href: "/administracion/mesas",
         },
         {
             icono: ClipboardList,

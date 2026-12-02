@@ -19,6 +19,7 @@ import {
     ClipboardList,
     Bell,
     Utensils,
+    Armchair,
 } from "lucide-react";
 
 import { useSesion } from "./ProveedorSesion";
@@ -205,6 +206,18 @@ export default function EnlacesSesion() {
                                 </Link>
                             </MenuItem>
 
+                        )}
+
+                        {administrador && (
+                            <MenuItem>
+                                <Link
+                                    href="/administracion/mesas"
+                                    className={estiloOpcion}
+                                >
+                                    <Armchair size={18} />
+                                    Gestión de mesas
+                                </Link>
+                            </MenuItem>
                         )}
 
                         {!administrador && (
