@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
@@ -24,6 +24,8 @@ import {
     LoaderCircle,
     CircleCheck,
     AlertCircle,
+    ImagePlus,
+    Upload,
 } from "lucide-react";
 
 const formularioInicial = {
@@ -65,15 +67,50 @@ const formatoPrecio = new Intl.NumberFormat("es-MX", {
     currency: "MXN",
 });
 
+// Validar las rutas de las fotografias
+function imagenMenuValida(valor) {
+
+    if (typeof valor !== "string") {
+        return false;
+    }
+
+    if (
+        /^\/imagenes\/platillos\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i
+            .test(valor)
+    ) {
+        return true;
+    }
+
+    try {
+
+        const url = new URL(valor);
+
+        const origen = new URL(
+            process.env.NEXT_PUBLIC_SUPABASE_URL
+        ).origin;
+
+        return (
+            url.protocol === "https:" &&
+            url.origin === origen &&
+            /^\/storage\/v1\/object\/public\/platillos\/[a-f0-9-]{36}\.webp$/
+                .test(url.pathname) &&
+            !url.username &&
+            !url.password &&
+            !url.search &&
+            !url.hash
+        );
+
+    } catch {
+        return false;
+    }
+}
+
 // Mostrar la fotografia de un platillo
 function ImagenPlatillo({ menu }) {
 
     const [errorImagen, setErrorImagen] = useState(false);
 
-    const imagenValida =
-        typeof menu.imagen_url === "string" &&
-        /^\/imagenes\/platillos\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i
-            .test(menu.imagen_url);
+    const imagenValida = imagenMenuValida(menu.imagen_url);
 
     return (
         <div className="relative aspect-video w-full
@@ -168,6 +205,22 @@ export default function GestionMenus({ menusIniciales = [] }) {
 
     const [modal, setModal] = useState(null);
 
+    const [archivoImagen, setArchivoImagen] = useState(null);
+    const [vistaPrevia, setVistaPrevia] = useState("");
+
+    // Liberar la memoria de las vistas previas
+    useEffect(() => {
+
+        return () => {
+
+            if (vistaPrevia) {
+                URL.revokeObjectURL(vistaPrevia);
+            }
+
+        };
+
+    }, [vistaPrevia]);
+
     const [ocupado, setOcupado] = useState(false);
     const [mensaje, setMensaje] = useState("");
     const [tipoMensaje, setTipoMensaje] = useState("exito");
@@ -226,10 +279,76 @@ export default function GestionMenus({ menusIniciales = [] }) {
         }));
     }
 
+    // Limpiar la fotografia seleccionada
+    function limpiarSeleccionImagen() {
+
+        setArchivoImagen(null);
+        setVistaPrevia("");
+    }
+
+    // Seleccionar una fotografia
+    function seleccionarImagen(evento) {
+
+        const archivo = evento.target.files?.[0];
+
+        evento.target.value = "";
+
+        if (!archivo || bloqueado) return;
+
+        setMensaje("");
+
+        if (
+            !["image/jpeg", "image/png", "image/webp"]
+                .includes(archivo.type)
+        ) {
+
+            setTipoMensaje("error");
+
+            setMensaje(
+                "Selecciona una imagen JPG, PNG o WEBP."
+            );
+
+            return;
+        }
+
+        if (
+            archivo.size === 0 ||
+            archivo.size > 5 * 1024 * 1024
+        ) {
+
+            setTipoMensaje("error");
+
+            setMensaje(
+                "La fotografía debe pesar como máximo 5 MB."
+            );
+
+            return;
+        }
+
+        setArchivoImagen(archivo);
+
+        setVistaPrevia(
+            URL.createObjectURL(archivo)
+        );
+    }
+
+    // Quitar la fotografia del platillo
+    function quitarImagen() {
+
+        limpiarSeleccionImagen();
+
+        setFormulario((anterior) => ({
+            ...anterior,
+            imagen_url: "",
+        }));
+    }
+
     // Abrir el formulario de registro
     function nuevoPlatillo() {
 
         if (bloqueado) return;
+
+        limpiarSeleccionImagen();
 
         setMensaje("");
         setFormulario({ ...formularioInicial });
@@ -243,6 +362,8 @@ export default function GestionMenus({ menusIniciales = [] }) {
     function editarPlatillo(menu) {
 
         if (bloqueado) return;
+
+        limpiarSeleccionImagen();
 
         setMensaje("");
 
@@ -279,6 +400,8 @@ export default function GestionMenus({ menusIniciales = [] }) {
 
         if (procesando.current) return;
 
+        limpiarSeleccionImagen();
+
         setModal(null);
         setFormulario({ ...formularioInicial });
 
@@ -300,6 +423,74 @@ export default function GestionMenus({ menusIniciales = [] }) {
         setMensaje("");
 
         try {
+
+            // Subir la fotografia antes de guardar el platillo
+            if (
+                archivoImagen &&
+                ["POST", "PUT"].includes(metodo)
+            ) {
+
+                const respuestaImagen = await fetch(
+                    "/api/menus/imagen",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/octet-stream",
+                        },
+                        body: archivoImagen,
+                        cache: "no-store",
+                    }
+                );
+
+                const resultadoImagen =
+                    await respuestaImagen.json();
+
+                if (respuestaImagen.status === 401) {
+
+                    window.location.assign("/iniciar-sesion");
+
+                    return false;
+                }
+
+                if (respuestaImagen.status >= 500) {
+                    throw new Error("Resultado incierto");
+                }
+
+                if (!respuestaImagen.ok) {
+
+                    setTipoMensaje("error");
+
+                    setMensaje(
+                        resultadoImagen.mensaje ||
+                        "No fue posible cargar la fotografía."
+                    );
+
+                    return false;
+                }
+
+                const imagen_url =
+                    resultadoImagen.datos?.imagen_url;
+
+                if (
+                    respuestaImagen.status !== 201 ||
+                    !imagenMenuValida(imagen_url)
+                ) {
+                    throw new Error("Respuesta de imagen invalida");
+                }
+
+                // Incorporar la URL a los datos del platillo
+                datos = {
+                    ...datos,
+                    imagen_url,
+                };
+
+                setFormulario((anterior) => ({
+                    ...anterior,
+                    imagen_url,
+                }));
+
+                limpiarSeleccionImagen();
+            }
 
             const url = id === null
                 ? "/api/menus"
@@ -386,6 +577,16 @@ export default function GestionMenus({ menusIniciales = [] }) {
             );
 
             router.refresh();
+
+            // Mostrar la confirmacion al inicio de la pagina
+            requestAnimationFrame(() => {
+
+                window.scrollTo({
+                    top: 0,
+                    behavior: "smooth",
+                });
+
+            });
 
             return true;
 
@@ -539,11 +740,10 @@ export default function GestionMenus({ menusIniciales = [] }) {
                             }
                             className={`rounded-full border
                                         px-4 py-2 text-sm
-                                        transition-colors ${
-                                seleccionado
+                                        transition-colors ${seleccionado
                                     ? "border-[#5C442F] bg-[#5C442F] text-white"
                                     : "border-[#E1DFDB] bg-white text-[#5C442F] hover:bg-[#F9F7F3]"
-                            }`}
+                                }`}
                         >
 
                             {categoria || "Todos"}
@@ -616,11 +816,10 @@ export default function GestionMenus({ menusIniciales = [] }) {
 
                                 <span
                                     className={`rounded-full
-                                                px-3 py-1 text-xs ${
-                                        menu.disponible
+                                                px-3 py-1 text-xs ${menu.disponible
                                             ? "bg-green-50 text-green-700"
                                             : "bg-red-50 text-red-700"
-                                    }`}
+                                        }`}
                                 >
 
                                     {menu.disponible
@@ -743,11 +942,10 @@ export default function GestionMenus({ menusIniciales = [] }) {
 
                         <DialogPanel
                             className={`w-full rounded-2xl bg-white
-                                        p-6 shadow-xl sm:p-8 ${
-                                modal?.tipo === "eliminacion"
+                                        p-6 shadow-xl sm:p-8 ${modal?.tipo === "eliminacion"
                                     ? "max-w-md"
                                     : "max-w-2xl"
-                            }`}
+                                }`}
                         >
 
                             <header className="mb-6 flex items-start
@@ -865,7 +1063,7 @@ export default function GestionMenus({ menusIniciales = [] }) {
                                                 ? <LoaderCircle
                                                     size={18}
                                                     className="animate-spin"
-                                                  />
+                                                />
                                                 : <Trash2 size={18} />}
 
                                             {ocupado
@@ -972,20 +1170,125 @@ export default function GestionMenus({ menusIniciales = [] }) {
 
                                         </label>
 
-                                        <label className="space-y-2 text-sm
-                                                          sm:col-span-2">
+                                        <div className="space-y-3 sm:col-span-2">
 
-                                            <span>Ruta de imagen (opcional)</span>
+                                            <p className="text-sm">
+                                                Fotografía del platillo (opcional)
+                                            </p>
 
-                                            <input
-                                                name="imagen_url"
-                                                value={formulario.imagen_url}
-                                                onChange={cambiarCampo}
-                                                placeholder="/imagenes/platillos/Platillo.jpg"
-                                                className={estiloCampo}
-                                            />
+                                            {vistaPrevia ? (
 
-                                        </label>
+                                                <div className="relative h-48 overflow-hidden
+                        rounded-xl border border-[#E1DFDB]
+                        bg-[#F9F7F3]">
+
+                                                    <Image
+                                                        src={vistaPrevia}
+                                                        alt="Vista previa de la fotografía"
+                                                        fill
+                                                        unoptimized
+                                                        className="object-contain"
+                                                    />
+
+                                                </div>
+
+                                            ) : formulario.imagen_url ? (
+
+                                                <div className="overflow-hidden rounded-xl
+                        border border-[#E1DFDB]">
+
+                                                    <ImagenPlatillo
+                                                        key={formulario.imagen_url}
+                                                        menu={formulario}
+                                                    />
+
+                                                </div>
+
+                                            ) : (
+
+                                                <div className="flex flex-col items-center
+                        justify-center gap-3 rounded-xl
+                        border-2 border-dashed
+                        border-[#E1DFDB] bg-[#F9F7F3]
+                        p-8 text-center">
+
+                                                    <ImagePlus
+                                                        size={38}
+                                                        className="text-[#796D5E]"
+                                                    />
+
+                                                    <p className="text-sm text-[#5C442F]">
+                                                        Agrega una fotografía del platillo
+                                                    </p>
+
+                                                    <p className="text-xs text-[#796D5E]">
+                                                        Selecciona una imagen de tu dispositivo.
+                                                    </p>
+
+                                                </div>
+
+                                            )}
+
+                                            <div className="flex flex-wrap items-center gap-3">
+
+                                                <label className={`${estiloBoton}
+                          cursor-pointer
+                          focus-within:ring-2
+                          focus-within:ring-[#5C442F]`}>
+
+                                                    <Upload size={17} />
+
+                                                    {vistaPrevia || formulario.imagen_url
+                                                        ? "Cambiar fotografía"
+                                                        : "Seleccionar imagen"}
+
+                                                    <input
+                                                        type="file"
+                                                        accept="image/jpeg,image/png,image/webp"
+                                                        onChange={seleccionarImagen}
+                                                        disabled={bloqueado}
+                                                        aria-label="Seleccionar fotografía"
+                                                        className="sr-only"
+                                                    />
+
+                                                </label>
+
+                                                {(vistaPrevia || formulario.imagen_url) && (
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={quitarImagen}
+                                                        disabled={bloqueado}
+                                                        className="flex items-center gap-2
+                           rounded-lg border border-red-200
+                           px-3 py-2 text-sm text-red-700
+                           hover:bg-red-50"
+                                                    >
+
+                                                        <Trash2 size={16} />
+                                                        Quitar fotografía
+
+                                                    </button>
+
+                                                )}
+
+                                            </div>
+
+                                            {archivoImagen && (
+
+                                                <p className="break-all text-xs text-[#796D5E]">
+
+                                                    Archivo seleccionado: {archivoImagen.name}
+
+                                                </p>
+
+                                            )}
+
+                                            <p className="text-xs text-[#796D5E]">
+                                                Formatos JPG, PNG y WEBP. Máximo 5 MB.
+                                            </p>
+
+                                        </div>
 
                                         <label className="flex items-center
                                                           gap-3 text-sm
@@ -1030,7 +1333,7 @@ export default function GestionMenus({ menusIniciales = [] }) {
                                                 ? <LoaderCircle
                                                     size={18}
                                                     className="animate-spin"
-                                                  />
+                                                />
                                                 : <Save size={18} />}
 
                                             {ocupado
