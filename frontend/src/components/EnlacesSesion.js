@@ -20,6 +20,7 @@ import {
     Bell,
     Utensils,
     Armchair,
+    ChartNoAxesColumn,
 } from "lucide-react";
 
 import { useSesion } from "./ProveedorSesion";
@@ -218,6 +219,20 @@ export default function EnlacesSesion() {
                                     Gestión de mesas
                                 </Link>
                             </MenuItem>
+                        )}
+
+                        {administrador && (
+
+                            <MenuItem>
+                                <Link
+                                    href="/administracion/estadisticas"
+                                    className={estiloOpcion}
+                                >
+                                    <ChartNoAxesColumn size={18} />
+                                    Estadísticas
+                                </Link>
+                            </MenuItem>
+
                         )}
 
                         {!administrador && (

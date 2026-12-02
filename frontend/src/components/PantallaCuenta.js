@@ -175,6 +175,7 @@ export default async function PantallaCuenta({
             icono: ChartNoAxesColumn,
             titulo: "Estadísticas",
             descripcion: "Consulta la demanda de las mesas.",
+            href: "/administracion/estadisticas",
         },
         {
             icono: UserRound,
