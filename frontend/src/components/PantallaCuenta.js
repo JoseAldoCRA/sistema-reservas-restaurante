@@ -170,6 +170,7 @@ export default async function PantallaCuenta({
             icono: ClipboardList,
             titulo: "Gestión de reservas",
             descripcion: "Consulta las reservaciones registradas.",
+            href: "/administracion/reservas",
         },
         {
             icono: ChartNoAxesColumn,

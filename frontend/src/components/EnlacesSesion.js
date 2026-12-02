@@ -225,6 +225,20 @@ export default function EnlacesSesion() {
 
                             <MenuItem>
                                 <Link
+                                    href="/administracion/reservas"
+                                    className={estiloOpcion}
+                                >
+                                    <ClipboardList size={18} />
+                                    Gestión de reservas
+                                </Link>
+                            </MenuItem>
+
+                        )}
+
+                        {administrador && (
+
+                            <MenuItem>
+                                <Link
                                     href="/administracion/estadisticas"
                                     className={estiloOpcion}
                                 >
