@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 
 // Nombre de la cookie de autenticacion
@@ -42,8 +43,8 @@ export async function solicitarAutenticacion(
     };
 }
 
-// Obtener y verificar la sesion del usuario
-export async function obtenerSesion() {
+// Obtener y verificar la sesion una vez por solicitud
+export const obtenerSesion = cache(async function obtenerSesion() {
 
     const almacen = await cookies();
 
@@ -69,7 +70,7 @@ export async function obtenerSesion() {
     }
 
     return resultado.contenido.datos;
-}
+});
 
 // Realizar solicitudes autenticadas al backend
 export async function solicitarAPIProtegida(

@@ -9,10 +9,7 @@ import {
 import BarraNavegacion from "@/components/BarraNavegacion";
 import GestionReservas from "@/components/GestionReservas";
 
-import {
-    obtenerSesion,
-    solicitarAPIProtegida,
-} from "@/servicios/sesionServidor";
+import { solicitarAPIProtegida } from "@/servicios/sesionServidor";
 
 export const metadata = {
     title: "Gestión de reservas",
@@ -22,59 +19,42 @@ export const metadata = {
 // Pantalla administrativa de reservas
 export default async function PaginaReservas() {
 
-    let usuario;
     let reservas = [];
     let error = "";
+    let resultado;
 
-    // Verificar la sesion
+    // Consultar directamente el endpoint protegido
     try {
-        usuario = await obtenerSesion();
+
+        resultado = await solicitarAPIProtegida(
+            "/reservas"
+        );
+
     } catch {
-        error = "No fue posible verificar tu sesión.";
+
+        error = "No fue posible consultar las reservaciones.";
+
     }
 
-    if (!error) {
+    if (resultado) {
 
         // Impedir el acceso a visitantes
-        if (!usuario) {
+        if (resultado.estado === 401) {
             redirect("/iniciar-sesion");
         }
 
         // Impedir el acceso a clientes
-        if (usuario.rol !== "administrador") {
+        if (resultado.estado === 403) {
             redirect("/cliente");
         }
 
-        let resultado;
-
-        // Consultar las reservas desde el backend
-        try {
-            resultado = await solicitarAPIProtegida(
-                "/reservas"
-            );
-        } catch {
-            error = "No fue posible consultar las reservaciones.";
-        }
-
-        if (resultado) {
-
-            if (resultado.estado === 401) {
-                redirect("/iniciar-sesion");
-            }
-
-            if (resultado.estado === 403) {
-                redirect("/cliente");
-            }
-
-            if (
-                !resultado.correcto ||
-                !Array.isArray(resultado.contenido?.datos)
-            ) {
-                error = "No fue posible obtener las reservaciones.";
-            } else {
-                reservas = resultado.contenido.datos;
-            }
-
+        if (
+            !resultado.correcto ||
+            !Array.isArray(resultado.contenido?.datos)
+        ) {
+            error = "No fue posible obtener las reservaciones.";
+        } else {
+            reservas = resultado.contenido.datos;
         }
 
     }
@@ -126,6 +106,7 @@ export default async function PaginaReservas() {
                             />
 
                             <div>
+
                                 <p className="font-medium">
                                     {error}
                                 </p>
@@ -133,6 +114,7 @@ export default async function PaginaReservas() {
                                 <p className="mt-1 text-sm">
                                     Intenta nuevamente en unos momentos.
                                 </p>
+
                             </div>
 
                         </div>
@@ -149,5 +131,4 @@ export default async function PaginaReservas() {
 
         </>
     );
-
 }
